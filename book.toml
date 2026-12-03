@@ -1,0 +1,14 @@
+[book]
+title = "Pyramid Detection"
+description = "Documentation for Pyramid Detection v2.0"
+language = "en"
+src = "docs"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[preprocessor.mermaid]
+command = "mdbook-mermaid"
+
+[output.html]

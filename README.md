@@ -1,89 +1,109 @@
-```
-                        +--------------------------------------------------+
-                        |                                                  |
-                        |   PYRAMID DETECTION          v2.0                |
-                        |────────────────────────────────────────   |
-                        |   Binary 3D object classification                |
-                        |                                                  |
-                        +--------------------------------------------------+
-```
+<div align="center">
 
-## Quickstart
+# Pyramid Detection
+
+**Pyramid detection · NumPy · Streamlit & TUI**
+
+[![last-commit](https://img.shields.io/github/last-commit/Malte-Dzierzon/Informatik-Projekt-August-Malte?style=flat-square&color=16242d&labelColor=070e15)](https://github.com/Malte-Dzierzon/Informatik-Projekt-August-Malte)
+![](https://img.shields.io/badge/python-3-3776AB?style=flat-square&logo=python&logoColor=ffffff&labelColor=070e15)
+![](https://img.shields.io/badge/license-MIT-0e5433?style=flat-square&labelColor=070e15)
+
+</div>
+
+---
+
+## Pyramid Detection stack
+
+| Layer | Software |
+|---|---|
+| Web UI | [Streamlit](https://streamlit.io) dashboard (`app.py`) |
+| Terminal UI | Fullscreen TUI (`app_tui/`) |
+| Compute | [NumPy](https://numpy.org) MLP — no deep-learning framework, no GPU needed |
+| Data | [pandas](https://pandas.pydata.org), [SciPy](https://scipy.org) |
+| 3D visualization | [Plotly](https://plotly.com) |
+| Launcher | `run.py` — dependency check plus venv bootstrap |
+| Docs | [mdBook](https://rust-lang.github.io/mdBook/) over `docs/` |
+
+---
+
+## Quick start
+
+One launcher checks dependencies and starts either interface.
 
 ```bash
-git clone https://github.com/Malte-Dzierzon/Informatik-Projekt-August-Malte.git
-```
-```bash
+git clone https://github.com/Malte-Dzierzon/Informatik-Projekt-August-Malte
 cd Informatik-Projekt-August-Malte
-```
-```bash
 python run.py
 ```
 
-`run.py` checks the required dependencies, installs missing packages, and starts the selected interface.
+Special cases:
 
-If `python` is not recognized on your system, use `python3` on Linux/macOS or `py` on Windows. For an isolated setup, create a virtual environment first: `python -m venv .venv`, then activate it with `source .venv/bin/activate` (Linux/macOS) or `.venv\Scripts\activate` (Windows).
+- Windows: use `py run.py` instead of `python run.py`.
+- Termux/Android: install natives first (`pkg install python python-numpy python-scipy python-pandas`); the TUI starts automatically — [details](docs/troubleshooting.md#installation-fails-on-termux).
+- PEP 668 systems (`externally-managed-environment`): work in a venv — [details](docs/troubleshooting.md#installation-fails-on-linux).
 
-A minimal neural network that classifies 3D objects as pyramids or noise based on their vertices — optimized for low-end hardware, no GPU required.
-
-
-
-## What it does
-
-- Trains a binary classifier on procedurally generated 3D vertex data (pyramids vs. noise)
-- Handles variable vertex counts per object (4–12 vertices) via dynamic padding
-- Saves and resumes training across sessions via a JSON checkpoint system
-- Includes an interactive Streamlit dashboard with a 3D Plotly visualizer
-- Ships a full-screen terminal UI (TUI) with vim-style navigation, forms, and live training progress
-
-
-## How it works
-
-The pipeline is split into three stages, one per module:
-
-1. **Data generation** (`pyramid_generator.py`) — A pyramid is defined as 4 base vertices plus an apex (5 points in total). Every sample is randomly scaled, rotated with a random rotation matrix (uniformly distributed over all 3D orientations), and translated into a visible range. Non-pyramids are deliberately generated as near-misses: slanted bases, flat apexes, stacked prisms, or unstructured random point clouds. Samples are padded with `NaN` up to a fixed maximum vertex count so every row has the same shape.
-
-2. **Feature engineering** (`dynamic_input.py`) — Raw X/Y/Z coordinates are transformed into the 10 pairwise distances of the 5 core points. Distances are sorted to remove dependence on vertex order, and `NaN` placeholders become a `-1` sentinel so padding is never interpreted as real geometry. Four explainable features (height, apex balance, base area, center x-offset) are appended, then all features are min-max normalized to `[0, 1]`.
-
-3. **Training** (`nn.py`) — A two-layer network (hidden ReLU, sigmoid output) trained with plain gradient descent (MSE loss, He initialization, configurable train/validation split). Weights and normalization parameters are saved as JSON, so training can be paused and resumed in later sessions.
-
-The same core (`nn.py`) is shared by both interfaces, so a model trained in the web dashboard can be exported and loaded in the terminal UI and vice versa.
-
+---
 
 ## Interfaces
 
-| Option | Description |
-| :--- | :--- |
-| `1` — Streamlit Web Dashboard | Browser-based UI: dataset generation and CSV import, training curves, and an interactive 3D Plotly visualization |
-| `2` — Terminal UI (TUI) | Full-screen terminal app: menus, forms, live training progress, and JSON/Markdown export |
+<details>
+<summary><b>Streamlit dashboard</b></summary>
 
-The TUI asks on first launch whether you want Nerd Font icons or plain ASCII art (auto-detected on Linux terminals).
+- `app.py` — dataset generation, CSV import, training curves, interactive 3D Plotly view
 
+</details>
 
-## Stack
+<details>
+<summary><b>Terminal UI</b></summary>
 
-`numpy` &nbsp; `scipy` &nbsp; `streamlit` &nbsp; `plotly` &nbsp; `pandas` &nbsp; `python`
+- `app_tui/` — fullscreen menus, forms, live training progress, JSON/Markdown export
+- `app_tui/config.py` — first launch asks Nerd Font icons vs ASCII art (`RUN_NO_ICONS=1` forces ASCII)
 
-NumPy is the only computational core — there is no deep-learning framework and no GPU requirement, which keeps the project runnable on low-end hardware and in constrained environments such as Android (Termux).
+</details>
 
-```
-                        ⠀⠀⠀⠀⠀⠀⣠⣶⣶⢶⣶⣶⣶⣤⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣠⣤⣀⡀⠀⠀⠀⠀⠀⠀
-                        ⠀⠀⠀⠀⠀⢰⡿⠃⠀⠀⠀⠀⠀⠉⠙⢻⣦⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣀⠀⢀⣠⣶⠿⠛⠉⠉⠙⣿⡄⠀⠀⠀⠀⠀
-                        ⠀⠀⠀⠀⠀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠩⠉⠈⠇⠀⠀⢈⠀⠈⠉⠉⠛⠻⠟⠋⠁⠀⠀⠀⠀⠀⣿⡇⠀⠀⠀⠀⠀
-                        ⠀⠀⠀⠀⠀⢸⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⠀⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣿⠃⠀⠀⠀⠀⠀
-                        ⠀⠀⠀⠀⠀⠈⣿⠆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠐⠀⠀⠀⠈⠀⠁⠀⠂⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡟⠀⠀⠀⠀⠀⠀
-                        ⠀⣀⠀⠀⠀⠀⠀⠀⠀⢀⣠⣴⣶⣶⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠃⠀⠀⠀⠀⠀⠀
-                        ⠀⠛⠿⢶⣤⣄⠀⢀⣴⡟⠋⠉⠉⠙⣿⣿⣦⡀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣤⣶⣿⣿⣿⣿⣷⣦⡀⠀⠀⠀⢀⣠⣴⡆⠀
-                        ⠀⠀⠀⠀⠈⠉⠀⣾⣿⣧⠀⠀⠀⣠⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⣰⣿⣿⠋⠁⠀⠀⠈⣿⣿⣿⡆⠰⡿⠟⠋⠁⠀⠀
-                        ⢠⣴⣦⣤⣤⡀⠀⣿⣿⣿⣶⣶⣶⣿⣿⣿⣿⣿⣷⠀⠀⠀⠀⠀⢀⣿⣿⣿⣄⡀⠀⣀⣰⣿⣿⣿⡇⠀⠁⠀⠀⠀⠀⠀
-                        ⠀⠀⠀⠉⠉⠁⠀⠹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀⠀⠀⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⠶⠶⠶⠶⠶⠆
-                        ⠀⠀⠀⠀⠀⠀⠆⠀⠀⣹⣿⣿⣿⣿⣿⣧⣿⣿⠟⠀⠀⠀⠀⠀⢹⣿⣿⣿⣿⣿⣻⣿⣿⣿⡿⠟⠀⠀⠀⠀⠀⠀⠀⠀
-                        ⠀⠀⠀⠀⠀⠀⠀⠀⠈⠻⣾⣍⣛⠿⠿⠿⠛⠁⠀⠀⠀⠀⠀⠀⠀⠙⠿⣿⣿⣿⣿⣿⣿⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀
-                        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠻⣷⣶⣶⣶⣶⣤⣤⣤⣤⣤⣴⣶⣶⡶⠿⠟⠛⠛⠋⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-                        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢿⣶⠀⠀⠀⠀⠈⠁⠉⠀⣠⣽⠟⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-                        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⣿⡀⢀⣤⣤⣤⣤⠀⣸⡿⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-                        ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠿⠿⠋⠁⠀⠛⠿⠛⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-```
+<details>
+<summary><b>Launch modes</b></summary>
+
+- `run.py --cli` — start the terminal UI directly
+- `run.py --streamlit` — start the Streamlit dashboard directly
+- `run.py --no-prompt` — skip the mode prompt (CI); remembers the choice via `AUTO_SETUP_MODE`
+
+</details>
+
+---
+
+## Core & configuration
+
+<details>
+<summary><b>Neural network</b></summary>
+
+- `nn.py` — two-layer NumPy MLP (ReLU hidden, sigmoid output), full-batch MSE gradient descent, JSON save/load shared by both UIs
+
+</details>
+
+<details>
+<summary><b>Data pipeline</b></summary>
+
+- `pyramid_generator.py` — procedural samples: pyramids (4 base points plus apex) vs noise, rotated and translated
+- `dynamic_input.py` — rotation-invariant pairwise-distance features plus min-max normalization to [0, 1]
+
+</details>
+
+<details>
+<summary><b>Configuration</b></summary>
+
+- `nn.py` — `TrainConfig`: epochs `1000`, learning rate `0.1`, val split `0.2`, seed `42`
+- `run.py` — env `AUTO_SETUP_MODE=cli|web`, `RUN_NO_ICONS=1`
+- `~/.config/pyramid-tui/config.json` — TUI preferences (font, color, language)
+- Full tables: [configuration](docs/configuration.md)
+
+</details>
+
+---
+
+## Documentation
+
+Full guides in [`docs/`](docs/README.md): [getting started](docs/getting-started.md), [usage](docs/usage.md), [architecture](docs/architecture.md), [configuration](docs/configuration.md), [troubleshooting](docs/troubleshooting.md), [reference](docs/reference/README.md). Searchable HTML book: `mdbook build`, then `mdbook serve` (`book/` is gitignored).
 
 ---
 
