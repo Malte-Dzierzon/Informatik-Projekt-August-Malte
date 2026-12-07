@@ -15,7 +15,7 @@ This page describes how to set up a contributor environment and run the project 
 
 - Python 3 with `venv` and `pip` (`python3-venv`, `python3-pip` on Debian/Ubuntu).
 - Git clone of the repository.
-- No GPU or deep-learning framework needed; NumPy is the computational core (`README.md:67`).
+- No GPU or deep-learning framework needed; NumPy is the computational core (`requirements.txt`, `nn.py`).
 
 ## Repository layout
 
@@ -59,11 +59,11 @@ Goal: start the app in a non-interactive environment without the launch-mode pro
 
 ## Shared-core rule
 
-Both interfaces share the same neural-network core: a model trained in the web dashboard can be exported and loaded in the terminal UI and vice versa (`README.md:50`). Keep `nn.py` interface-agnostic — put Streamlit code in `app.py` and terminal code in `app_tui/`, never in `nn.py`.
+Both interfaces share the same neural-network core: a model trained in the web dashboard can be exported and loaded in the terminal UI and vice versa. Keep `nn.py` interface-agnostic — put Streamlit code in `app.py` and terminal code in `app_tui/`, never in `nn.py`.
 
 ## Tests
 
-No test suite was found in the repository (unknown/no tests found). Verify changes by running the launcher and exercising both interfaces manually:
+No test suite is checked into the repository (verified: no `tests/` directory and no `*test*.py` files). Verify changes by running the launcher and exercising both interfaces manually:
 
 ```bash
 python run.py --cli

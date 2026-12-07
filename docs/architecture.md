@@ -2,6 +2,13 @@
 
 How the three pipeline stages fit together and why each one exists.
 
+## Contents
+
+1. [Overview](#overview)
+2. [Generator: why synthetic data](#generator-why-synthetic-data)
+3. [Features: why distances, not coordinates](#features-why-distances-not-coordinates)
+4. [Training: why a tiny MLP suffices](#training-why-a-tiny-mlp-suffices)
+
 ## Overview
 
 The classifier answers one question: given a set of 3D vertices, is it a
@@ -19,13 +26,7 @@ flowchart TD
     Train -- Val loss diverges --> Err[Stop and inspect data]
 ```
 
-The diagram's nodes map to the three stages below: `Generate samples` is the
-generator, `Transform to distances` and `Normalize to 0-1` are the two halves
-of feature engineering, and `Train MLP` plus `Predict label` are the network
-lifecycle. `Stop and inspect data` is the failure branch: when validation loss
-stops tracking training loss, the problem is almost always in the data (bad
-mix of near-miss negatives, broken normalization params), not in the network
-hyperparameters.
+Each node traces to code: `Generate samples` is `generate_dataset` (`pyramid_generator.py:157-166`); `Transform to distances` is the 10 sorted pairwise distances with `-1.0` sentinel (`dynamic_input.py:36-87`); `Normalize to 0-1` is min-max scaling with the label untouched (`dynamic_input.py:98-159`); `Train MLP` is `train_model` (`nn.py:155-186`); `Predict label` is `forward` plus the `0.5` threshold in `predict` (`nn.py:65-74`); `Stop and inspect data` is the failure branch taken when validation loss stops tracking training loss — the cause is almost always in the data (bad mix of near-miss negatives, broken normalization params), not in the network hyperparameters. The per-epoch loop detail lives with [`train_model`](reference/api.md#train_model-nnpy155-186); the Streamlit dashboard's separate head-slice loop is noted in [usage](usage.md#train-the-model).
 
 ## Generator: why synthetic data
 
@@ -49,8 +50,8 @@ force the network to relearn every orientation. `DynamicInputHandler`
 (`dynamic_input.py:36-58`) instead takes the first 5 points and computes all
 C(5,2) = 10 pairwise distances. Missing points contribute a `-1.0` sentinel,
 and the 10 distances are sorted so vertex order no longer matters. Four
-explainable extras (height, apex balance, base area, center x-offset, computed
-in `pyramid_generator.py:66-74`) are appended after the geometry block, then
+explainable extras — height, apex balance, base area, and center-x offset —
+computed in `pyramid_generator.py:66-74` are appended after the geometry block, then
 everything is min-max scaled to `[0, 1]` (`dynamic_input.py:98-159`). The
 label column passes through untouched.
 

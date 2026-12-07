@@ -22,7 +22,7 @@ not found in code is marked unknown.
 
 Geometry block length is `max_vertices * coordinates_per_vertex`
 (`dynamic_input.py:82`); do not hardcode it. Extra-feature count (4) and core
-point count (5) are defined by the generator, see `docs/architecture.md`.
+point count (5) are defined by the generator, see [architecture](architecture.md).
 
 ## TUI config (`app_tui/config.py:10-23`)
 

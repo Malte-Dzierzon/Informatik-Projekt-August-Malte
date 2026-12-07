@@ -31,7 +31,17 @@ result = train_model(net, X, y, TrainConfig(epochs=1000, learning_rate=0.1, val_
 print(result.final_train_loss, result.final_val_loss)
 ```
 
-`train_model(net, X, y, config) -> TrainResult` shuffles with `config.seed`, splits off `val_split` for validation, runs `epochs` steps. Returns `TrainResult(train_losses, val_losses, final_train_loss, final_val_loss)`. Defaults: `epochs=1000`, `learning_rate=0.1`, `val_split=0.2`, `seed=42` (`nn.py:16-20`). (Lane spec wrote `train`/`lr`; actual code names are `train_model`/`learning_rate`.)
+`train_model(net, X, y, config) -> TrainResult` shuffles with `config.seed`, splits off `val_split` for validation, runs `epochs` steps. Returns `TrainResult(train_losses, val_losses, final_train_loss, final_val_loss)`. Defaults: `epochs=1000`, `learning_rate=0.1`, `val_split=0.2`, `seed=42` (`nn.py:16-20`).
+
+```mermaid
+flowchart TD
+    Step[train_step per epoch] --> Rec[Record train and val loss]
+    Rec --> More{More epochs?}
+    More -->|Yes| Step
+    More -->|No| Result[Return TrainResult]
+```
+
+Each step calls `train_step` (`nn.py:81-109`, full-batch MSE gradient descent) and records both losses; after the last epoch the histories are returned as `TrainResult` (`nn.py:23-28`). Note: the Streamlit dashboard does not call this function — it runs its own head-slice 80/20 loop with live progress updates (`app.py:483-499`).
 
 ## PyramidGenerator (`pyramid_generator.py:18-193`)
 

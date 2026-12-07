@@ -10,7 +10,7 @@ This tutorial takes you from a fresh checkout to a first working run of Pyramid 
 
 ## Prerequisites
 
-You need `python3` on Linux/macOS or `py` on Windows. The launcher checks dependencies and installs missing packages automatically (`README.md`).
+You need `python3` on Linux/macOS or `py` on Windows. The launcher checks dependencies and installs missing packages automatically (see [CLI reference](reference/cli.md)).
 
 Required packages (`requirements.txt`):
 

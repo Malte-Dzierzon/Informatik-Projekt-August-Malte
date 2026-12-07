@@ -20,7 +20,7 @@ This page helps you diagnose and fix common setup and usage problems. Each entry
 **Fix:**
 
 1. Let `run.py` handle it first — run `python run.py` and read its hints.
-2. For an isolated setup, create and activate a virtual environment yourself (`README.md:25`):
+2. For an isolated setup, create and activate a virtual environment yourself (see [Getting started](getting-started.md#prerequisites)):
    ```bash
    python -m venv .venv && source .venv/bin/activate
    python run.py
